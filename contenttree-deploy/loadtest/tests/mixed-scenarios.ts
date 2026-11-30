@@ -14,13 +14,13 @@ export const options = {
   scenarios: {
     'mixed-scenarios': {
       executor: 'ramping-arrival-rate',
-      startRate: 60,
-      timeUnit: '6s',
-      preAllocatedVUs: 600,
+      startRate: 30,
+      timeUnit: '1s',
+      preAllocatedVUs: 2400,
       stages: [
-        { target: 600, duration: '10s' },
-        { target: 600, duration: '40s' },
-        { target: 60, duration: '10s' },
+        { target: 500, duration: '10s' },
+        { target: 500, duration: '40s' },
+        { target: 120, duration: '10s' },
       ],
     },
   },

@@ -147,12 +147,12 @@ Configurable backend targets per frontend are planned but not yet implemented.
 ### Prerequisites
 
 - **Backend (Spring Boot):**
-	- [Java Development Kit](https://www.java.com/en/) 25 or later
-	- [Docker](https://www.docker.com/) and [Docker Compose](https://docs.docker.com/compose/)
-	- _(Optional)_ [GNG](https://github.com/gdubw/gng) (provides the `gw` command)
+    - [Java Development Kit](https://www.java.com/en/) 25 or later
+    - [Docker](https://www.docker.com/) and [Docker Compose](https://docs.docker.com/compose/)
+    - _(Optional)_ [GNG](https://github.com/gdubw/gng) (provides the `gw` command)
 - **Backend (NestJS) and Frontend (Angular and Next.js):**
-	- [Node.js](https://nodejs.org/en)
-	  and [npm](https://nodejs.org/learn/node-api/getting-started/tools#npm)
+    - [Node.js](https://nodejs.org/en)
+      and [npm](https://nodejs.org/learn/node-api/getting-started/tools#npm)
 - **Backend Load Testing:**
     - [asdf](https://asdf-vm.com/) with the [k6 plugin](https://github.com/gr1m0h/asdf-k6)
 
@@ -254,15 +254,15 @@ available at [http://localhost:3000/tree](http://localhost:3000/tree).
 
 For test users with different roles, see the following files:
 
-* Backend (Spring Boot): [`002_test-data.sql`
+- Backend (Spring Boot): [`002_test-data.sql`
   ](contenttree-backend-springboot/src/main/resources/db/changelog/002_test-data.sql)
-* Backend (NestJS): [`002_test-data.ts`
+- Backend (NestJS): [`002_test-data.ts`
   ](contenttree-backend-nestjs/src/migrations/002_test-data.ts)
 
 The passwords for these users were generated using BCrypt:
 
-* Backend (Spring Boot): [`BCryptPasswordEncoder`](https://www.baeldung.com/linux/bcrypt-hash)
-* Backend (NestJS): [bcrypt](https://github.com/kelektiv/node.bcrypt.js)
+- Backend (Spring Boot): [`BCryptPasswordEncoder`](https://www.baeldung.com/linux/bcrypt-hash)
+- Backend (NestJS): [bcrypt](https://github.com/kelektiv/node.bcrypt.js)
 
 ## Deploying the Application
 
@@ -359,6 +359,7 @@ To execute the load tests against all backends, run the following commands:
 ```shell
 cd contenttree-deploy/loadtest
 npm ci
+ulimit -n 3072
 npm run test:springboot
 npm run test:nestjs
 ```
@@ -373,9 +374,9 @@ npm run test:nestjs
 The following IDEs are recommended for use:
 
 - **Backend (Spring Boot):**
-	- [IntelliJ IDEA](https://www.jetbrains.com/idea/) (with or without the Ultimate subscription)
+    - [IntelliJ IDEA](https://www.jetbrains.com/idea/) (with or without the Ultimate subscription)
 - **Backend (NestJS), Frontend (Angular & Next.js):**
-	- [Visual Studio Code](https://code.visualstudio.com/)
+    - [Visual Studio Code](https://code.visualstudio.com/)
 
 ### Backend (Spring Boot)
 
