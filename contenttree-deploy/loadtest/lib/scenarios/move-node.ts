@@ -16,23 +16,14 @@ export const moveNode = (token: string) => {
     const nodeName3 = unique('node for drag and drop 3');
 
     const nodes = loadTree(treeApi);
-    if (!nodes) return;
-
     node1 = createNode(treeApi, nodeName1, 'content for drag and drop 1', getRootNode(nodes).id);
-    if (!node1) return;
-
     const node2 = createNode(treeApi, nodeName2, 'content for drag and drop 2', node1.id);
-    if (!node2) return;
-
     const node3 = createNode(treeApi, nodeName3, 'content for drag and drop 3', node2.id);
-    if (!node3) return;
-
-    if (!treeApi.moveNode(node3.id, node1.id)) return;
+    treeApi.moveNode(node3.id, node1.id);
 
     // Client reloads the tree after write.
-    const loadRes = treeApi.getFlatNodes();
+    treeApi.getFlatNodes();
     sleep(1);
-    return loadRes;
   } finally {
     if (node1) treeApi.deleteNode(node1.id);
   }

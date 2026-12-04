@@ -1,6 +1,6 @@
-import { check } from 'k6';
 import http from 'k6/http';
 import { ApiPaths, type LoginReqDto, type LoginRespDto } from '../../../api/schema.ts';
+import { failOnError } from '../api-util.ts';
 import { BASE_URL } from '../constants.ts';
 
 export class AuthApi {
@@ -8,7 +8,7 @@ export class AuthApi {
     const res = http.post(`${BASE_URL}${ApiPaths.login}`, JSON.stringify(credentials), {
       headers: { 'Content-Type': 'application/json' },
     });
-    const success = check(res, { 'status is 2xx': (r) => r.status >= 200 && r.status < 300 });
-    return success ? (res.json() as LoginRespDto) : undefined;
+    failOnError(res);
+    return res.json() as LoginRespDto;
   };
 }

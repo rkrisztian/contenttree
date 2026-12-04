@@ -1,4 +1,3 @@
-import { check } from 'k6';
 import http from 'k6/http';
 import {
   ApiPaths,
@@ -8,6 +7,7 @@ import {
   type UpdateTreeNodeReqDTO,
 } from '../../../api/schema.ts';
 import { URLSearchParams } from '../../vendor/url.js';
+import { failOnError } from '../api-util.ts';
 import { BASE_URL } from '../constants.ts';
 
 export class TreeApi {
@@ -15,8 +15,8 @@ export class TreeApi {
 
   readonly getFlatNodes = () => {
     const res = http.get(`${BASE_URL}${ApiPaths.listTree}`, this.authHeaders());
-    const success = check(res, { 'status is 200': (r) => r.status === 200 });
-    return success ? (res.json() as TreeNodeRespDTO[]) : undefined;
+    failOnError(res);
+    return res.json() as TreeNodeRespDTO[];
   };
 
   readonly getContentForSelectedNode = (selectedNodeId: number) => {
@@ -24,8 +24,8 @@ export class TreeApi {
       `${BASE_URL}${ApiPaths.getContent.replace('{id}', encodeURIComponent(selectedNodeId))}`,
       this.authHeaders(),
     );
-    const success = check(res, { 'status is 200': (r) => r.status === 200 });
-    return success ? (res.json() as ContentRespDto) : undefined;
+    failOnError(res);
+    return res.json() as ContentRespDto;
   };
 
   readonly getFoundNodes = (searchText: string) => {
@@ -33,8 +33,8 @@ export class TreeApi {
       `${BASE_URL}${ApiPaths.findNode}?${new URLSearchParams([['text', searchText]])}`,
       this.authHeaders(),
     );
-    const success = check(res, { 'status is 200': (r) => r.status === 200 });
-    return success ? (res.json() as number[]) : undefined;
+    failOnError(res);
+    return res.json() as number[];
   };
 
   readonly createNode = (node: CreateTreeNodeReqDTO) => {
@@ -43,7 +43,7 @@ export class TreeApi {
       JSON.stringify(node),
       this.authHeaders(),
     );
-    return check(res, { 'status is 2xx': (r) => r.status >= 200 && r.status < 300 });
+    failOnError(res);
   };
 
   readonly updateNode = (node: UpdateTreeNodeReqDTO) => {
@@ -52,7 +52,7 @@ export class TreeApi {
       JSON.stringify(node),
       this.authHeaders(),
     );
-    return check(res, { 'status is 2xx': (r) => r.status >= 200 && r.status < 300 });
+    failOnError(res);
   };
 
   readonly deleteNode = (id: number) => {
@@ -61,7 +61,7 @@ export class TreeApi {
       undefined,
       this.authHeaders(),
     );
-    return check(res, { 'status is 2xx': (r) => r.status >= 200 && r.status < 300 });
+    failOnError(res);
   };
 
   readonly moveNode = (nodeId: number, newParentId: number) => {
@@ -73,7 +73,7 @@ export class TreeApi {
       undefined,
       this.authHeaders(),
     );
-    return check(res, { 'status is 2xx': (r) => r.status >= 200 && r.status < 300 });
+    failOnError(res);
   };
 
   private readonly authHeaders = () => {

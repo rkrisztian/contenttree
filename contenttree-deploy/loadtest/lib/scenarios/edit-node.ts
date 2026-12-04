@@ -11,29 +11,22 @@ export const editNode = (token: string) => {
 
   try {
     const nodes = loadTree(treeApi);
-    if (!nodes) return;
-
     node = createNode(
       treeApi,
       unique('node to be edited'),
       'content for node to be edited',
       getRootNode(nodes).id,
     );
-    if (!node) return;
-
-    if (
-      !treeApi.updateNode({
-        id: node.id,
-        name: unique('node to be edited - changed'),
-        content: 'content for node to be edited - changed',
-      })
-    )
-      return;
+    treeApi.updateNode({
+      id: node.id,
+      name: unique('node to be edited - changed'),
+      content: 'content for node to be edited - changed',
+    });
 
     // Client reloads the tree after write.
-    const loadRes = treeApi.getFlatNodes();
+    treeApi.getFlatNodes();
+    treeApi.getContentForSelectedNode(node.id);
     sleep(1);
-    return loadRes;
   } finally {
     if (node) treeApi.deleteNode(node.id);
   }

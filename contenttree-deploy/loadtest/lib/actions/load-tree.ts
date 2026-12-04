@@ -7,10 +7,9 @@ import { getRootNode } from '../tree-util.ts';
  */
 export const loadTree = (treeApi: TreeApi) => {
   let nodes = treeApi.getFlatNodes();
-  if (!nodes) return;
 
   if (nodes.length) {
-    if (!treeApi.getContentForSelectedNode(getRootNode(nodes).id)) return;
+    treeApi.getContentForSelectedNode(getRootNode(nodes).id);
   }
 
   sleep(1);

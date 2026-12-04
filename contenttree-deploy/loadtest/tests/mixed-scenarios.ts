@@ -1,4 +1,3 @@
-import { test } from 'k6/execution';
 import { LoginRespDto } from '../../api/schema.ts';
 import { cleanUpDb } from '../lib/actions/clean-up-db.ts';
 import { logIn } from '../lib/actions/log-in.ts';
@@ -34,18 +33,10 @@ export const options = {
 export function setup() {
   const loginRes = logIn();
 
-  if (!loginRes) {
-    test.abort('Failed to log in');
-  }
-
   const treeApi = new TreeApi(loginRes!.token);
 
-  if (!cleanUpDb(treeApi)) {
-    test.abort('Failed to clean up DB');
-  }
-  if (!setUpDb(treeApi)) {
-    test.abort('Failed to set up DB');
-  }
+  cleanUpDb(treeApi);
+  setUpDb(treeApi);
 
   return loginRes!;
 }
@@ -53,19 +44,19 @@ export function setup() {
 const scenarios = withCumulativeWeights([
   {
     weight: 0.17,
-    execute: (token: string) => deleteNode(token),
+    execute: deleteNode,
   },
   {
     weight: 0.25,
-    execute: (token: string) => editNode(token),
+    execute: editNode,
   },
   {
     weight: 0.4,
-    execute: (token: string) => searchNode(token),
+    execute: searchNode,
   },
   {
     weight: 0.18,
-    execute: (token: string) => moveNode(token),
+    execute: moveNode,
   },
 ]);
 
