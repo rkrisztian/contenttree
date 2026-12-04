@@ -1,5 +1,5 @@
 import exec from 'k6/execution';
-import { TreeNodeRespDTO } from '../../api/schema';
+import { TreeNodeRespDTO } from '../../api/schema.ts';
 
 export const unique = (name: string) => `${name} ${exec.scenario.iterationInTest}`;
 

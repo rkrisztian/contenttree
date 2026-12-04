@@ -2,9 +2,8 @@ import { act, renderHook } from "@testing-library/react";
 import { HttpResponse, http } from "msw/http";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect } from "vitest";
-import { TREE_API_BASE_PATH, TreeApi } from "@/app/tree/_lib/api/tree-api";
+import { TreeApi } from "@/app/tree/_lib/api/tree-api";
 import { mockRouter } from "@/test-utils/mock-next-navigation";
-import { TREE_API_BASE_URL } from "@/test-utils/msw-mocks";
 import { it } from "@/test-utils/msw-test";
 import { TEST_LOGIN_DATA, TEST_REMOTE_CONFIG } from "@/test-utils/test-data";
 import { WithBackendApiContextProvider } from "@/test-utils/test-providers";
@@ -14,6 +13,7 @@ import {
   LOGIN_DATA_KEY,
   useAuthContext,
 } from "./AuthContext";
+import { ApiPaths } from "./api/schema";
 import { type BackendApiContextType, useBackendApi } from "./BackendApiContext";
 
 type AuthContextHooks = {
@@ -88,7 +88,7 @@ describe("AuthApiContext", () => {
     it("should add Authorization header for tree API when token exists", async ({ server }) => {
       let authorizationHeader: string | null = null;
       server.use(
-        http.get(TREE_API_BASE_URL, ({ request }) => {
+        http.get(`${process.env["API_BASE_URL"]!}${ApiPaths.listTree}`, ({ request }) => {
           authorizationHeader = request.headers.get("Authorization");
           return HttpResponse.json([{ id: 1, name: "Root node" }]);
         }),
@@ -126,7 +126,7 @@ describe("AuthApiContext", () => {
 
     it("should auto-logout when login is expired", async ({ server }) => {
       server.use(
-        http.get(TREE_API_BASE_URL, () => {
+        http.get(`${process.env["API_BASE_URL"]!}${ApiPaths.listTree}`, () => {
           return new HttpResponse(null, { status: 401 });
         }),
       );
@@ -135,7 +135,7 @@ describe("AuthApiContext", () => {
 
       await act(async () =>
         expect(
-          hooks.current.backendApiContext.backendApiRef.current.get(TREE_API_BASE_PATH),
+          hooks.current.backendApiContext.backendApiRef.current.get(ApiPaths.listTree),
         ).rejects.toThrow(),
       );
 

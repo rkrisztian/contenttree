@@ -1,47 +1,56 @@
 import { AppConfigService } from '@/app/app-config.service';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { computed, inject, Service, Signal } from '@angular/core';
-import type {
-  ContentRespDto,
-  CreateTreeNodeReqDTO,
-  TreeNodeRespDTO,
-  UpdateTreeNodeReqDTO,
+import { inject, Service, Signal } from '@angular/core';
+import {
+  ApiPaths,
+  type ContentRespDto,
+  type CreateTreeNodeReqDTO,
+  type TreeNodeRespDTO,
+  type UpdateTreeNodeReqDTO,
 } from './schema';
-
-export const TREE_API_BASE_PATH = '/api/tree';
 
 @Service()
 export class TreeApiService {
   private readonly http = inject(HttpClient);
   private readonly config = inject(AppConfigService);
 
-  private readonly treeApiBaseUrl = computed(
-    () => `${this.config.apiBaseUrl()}${TREE_API_BASE_PATH}`,
+  readonly rawNodes = httpResource<TreeNodeRespDTO[]>(
+    () => `${this.config.apiBaseUrl()}${ApiPaths.listTree}`,
   );
-
-  readonly rawNodes = httpResource<TreeNodeRespDTO[]>(() => this.treeApiBaseUrl());
 
   readonly contentForSelectedNode = (selectedNodeId: Signal<number | null>) =>
     httpResource<ContentRespDto>(() =>
       selectedNodeId()
-        ? `${this.treeApiBaseUrl()}/content/${encodeURIComponent(selectedNodeId()!)}`
+        ? `${this.config.apiBaseUrl()}${ApiPaths.getContent.replace(
+            '{id}',
+            encodeURIComponent(selectedNodeId()!),
+          )}`
         : undefined,
     );
 
   readonly foundNodes = (searchText: Signal<string>) =>
     httpResource<number[]>(() =>
       searchText()
-        ? { url: `${this.treeApiBaseUrl()}/search`, params: { text: searchText() } }
+        ? {
+            url: `${this.config.apiBaseUrl()}${ApiPaths.findNode}`,
+            params: { text: searchText() },
+          }
         : undefined,
     ).asReadonly();
 
-  readonly createNode = (node: CreateTreeNodeReqDTO) => this.http.put(this.treeApiBaseUrl(), node);
+  readonly createNode = (node: CreateTreeNodeReqDTO) =>
+    this.http.put(`${this.config.apiBaseUrl()}${ApiPaths.createNode}`, node);
 
-  readonly updateNode = (node: UpdateTreeNodeReqDTO) => this.http.post(this.treeApiBaseUrl(), node);
+  readonly updateNode = (node: UpdateTreeNodeReqDTO) =>
+    this.http.post(`${this.config.apiBaseUrl()}${ApiPaths.updateNode}`, node);
 
   readonly deleteNode = (id: number) =>
-    this.http.delete(`${this.treeApiBaseUrl()}/${encodeURIComponent(id)}`);
+    this.http.delete(
+      `${this.config.apiBaseUrl()}${ApiPaths.deleteNode.replace('{id}', encodeURIComponent(id))}`,
+    );
 
   readonly moveNode = (nodeId: number, newParentId: number) =>
-    this.http.post(`${this.treeApiBaseUrl()}/move`, null, { params: { nodeId, newParentId } });
+    this.http.post(`${this.config.apiBaseUrl()}${ApiPaths.moveNode}`, null, {
+      params: { nodeId, newParentId },
+    });
 }

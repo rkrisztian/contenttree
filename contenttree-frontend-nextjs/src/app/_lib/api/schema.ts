@@ -4,22 +4,6 @@
  */
 
 export interface paths {
-    "/api/ping": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["HealthController_ping"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/tree": {
         parameters: {
             query?: never;
@@ -28,11 +12,79 @@ export interface paths {
             cookie?: never;
         };
         /** Retrieves all nodes without content */
-        get: operations["ContentTreeController_listTree"];
+        get: operations["listTree"];
         /** Creates a new node with the given name and content */
-        put: operations["ContentTreeController_createNode"];
+        put: operations["createNode"];
         /** Updates an existing node with the given name and content */
-        post: operations["ContentTreeController_updateNode"];
+        post: operations["updateNode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Moves the given node under the given parent node */
+        post: operations["moveNode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logs in and generates a JWT token */
+        post: operations["login"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves all nodes having a substring in name or content, ignoring case */
+        get: operations["findNode"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tree/content/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieves the content of a node */
+        get: operations["getContent"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -50,75 +102,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Deletes a node with all children recursively */
-        delete: operations["ContentTreeController_deleteNode"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tree/content/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Retrieves the content of a node */
-        get: operations["ContentTreeController_getContent"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tree/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Retrieves all nodes having a substring in name or content, ignoring case */
-        get: operations["ContentTreeController_findNode"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tree/move": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Moves the given node under the given parent node */
-        post: operations["ContentTreeController_moveNode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Logs in and generates a JWT token */
-        post: operations["AuthController_login"];
-        delete?: never;
+        delete: operations["deleteNode"];
         options?: never;
         head?: never;
         patch?: never;
@@ -129,22 +113,26 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         CreateTreeNodeReqDTO: {
+            /** @example Example node */
             name: string;
+            /** @example Example content */
             content: string;
+            /**
+             * Format: int64
+             * @example 1
+             */
             parentId?: number;
         };
         UpdateTreeNodeReqDTO: {
+            /**
+             * Format: int64
+             * @example 1
+             */
             id: number;
+            /** @example Example node */
             name: string;
+            /** @example Example content */
             content: string;
-        };
-        TreeNodeRespDTO: {
-            id: number;
-            name: string;
-            parentId?: number;
-        };
-        ContentRespDto: {
-            data: string;
         };
         LoginReqDto: {
             /** @example admin */
@@ -156,6 +144,24 @@ export interface components {
             /** @example eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInJvbGUiOiJNQU5BR0VSIn0.abcdefghijklmnop */
             token: string;
         };
+        TreeNodeRespDTO: {
+            /**
+             * Format: int64
+             * @example 2
+             */
+            id: number;
+            /** @example Example node */
+            name: string;
+            /**
+             * Format: int64
+             * @example 1
+             */
+            parentId?: number;
+        };
+        ContentRespDto: {
+            /** @example Example content */
+            data: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -165,13 +171,13 @@ export interface components {
 }
 export type CreateTreeNodeReqDTO = components['schemas']['CreateTreeNodeReqDTO'];
 export type UpdateTreeNodeReqDTO = components['schemas']['UpdateTreeNodeReqDTO'];
-export type TreeNodeRespDTO = components['schemas']['TreeNodeRespDTO'];
-export type ContentRespDto = components['schemas']['ContentRespDto'];
 export type LoginReqDto = components['schemas']['LoginReqDto'];
 export type LoginRespDto = components['schemas']['LoginRespDto'];
+export type TreeNodeRespDTO = components['schemas']['TreeNodeRespDTO'];
+export type ContentRespDto = components['schemas']['ContentRespDto'];
 export type $defs = Record<string, never>;
 export interface operations {
-    HealthController_ping: {
+    listTree: {
         parameters: {
             query?: never;
             header?: never;
@@ -180,34 +186,18 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ContentTreeController_listTree: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
+            /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TreeNodeRespDTO"][];
+                    "*/*": components["schemas"]["TreeNodeRespDTO"][];
                 };
             };
         };
     };
-    ContentTreeController_createNode: {
+    createNode: {
         parameters: {
             query?: never;
             header?: never;
@@ -220,17 +210,18 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": number;
+                    "*/*": number;
                 };
             };
         };
     };
-    ContentTreeController_updateNode: {
+    updateNode: {
         parameters: {
             query?: never;
             header?: never;
@@ -243,25 +234,7 @@ export interface operations {
             };
         };
         responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ContentTreeController_deleteNode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
+            /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -270,47 +243,7 @@ export interface operations {
             };
         };
     };
-    ContentTreeController_getContent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ContentRespDto"];
-                };
-            };
-        };
-    };
-    ContentTreeController_findNode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": number[];
-                };
-            };
-        };
-    };
-    ContentTreeController_moveNode: {
+    moveNode: {
         parameters: {
             query: {
                 nodeId: number;
@@ -322,7 +255,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            201: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -330,7 +264,7 @@ export interface operations {
             };
         };
     };
-    AuthController_login: {
+    login: {
         parameters: {
             query?: never;
             header?: never;
@@ -343,14 +277,89 @@ export interface operations {
             };
         };
         responses: {
+            /** @description OK */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LoginRespDto"];
+                    "*/*": components["schemas"]["LoginRespDto"];
                 };
             };
         };
     };
+    findNode: {
+        parameters: {
+            query: {
+                text: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": number[];
+                };
+            };
+        };
+    };
+    getContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ContentRespDto"];
+                };
+            };
+        };
+    };
+    deleteNode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+}
+export enum ApiPaths {
+    listTree = "/api/tree",
+    createNode = "/api/tree",
+    updateNode = "/api/tree",
+    moveNode = "/api/tree/move",
+    login = "/api/auth/login",
+    findNode = "/api/tree/search",
+    getContent = "/api/tree/content/{id}",
+    deleteNode = "/api/tree/{id}"
 }

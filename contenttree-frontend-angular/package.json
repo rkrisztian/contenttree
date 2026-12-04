@@ -11,7 +11,7 @@
     "watch": "ng build --watch --configuration development",
     "build:docker": "docker build --tag contenttree-frontend-angular:latest .",
     "prebuild:docker": "npm run build",
-    "generate:openapi": "openapi-typesafe ../contenttree-backend-springboot/build/openapi.json --output src/app/api/schema.d.ts --root-types --root-types-no-schema-prefix --root-types-keep-casing",
+    "generate:openapi": "openapi-typesafe ../contenttree-backend-springboot/build/openapi.json --output src/app/api/schema.ts --root-types --root-types-no-schema-prefix --root-types-keep-casing --make-paths-enum",
     "test": "ng test",
     "test:ct": "npm run test -- --configuration ct",
     "test:ct:headless": "npm run test:ct -- --headless",

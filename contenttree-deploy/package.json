@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "generate:openapi": "openapi-typesafe ../contenttree-backend-springboot/build/openapi.json --output api/schema.d.ts --root-types --root-types-no-schema-prefix --root-types-keep-casing"
+    "generate:openapi": "openapi-typesafe ../contenttree-backend-springboot/build/openapi.json --output api/schema.ts --root-types --root-types-no-schema-prefix --root-types-keep-casing --make-paths-enum"
   },
   "workspaces": [
     "e2e",

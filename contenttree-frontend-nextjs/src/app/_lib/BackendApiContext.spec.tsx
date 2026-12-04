@@ -1,14 +1,13 @@
 import { act } from "@testing-library/react";
 import { HttpResponse, http } from "msw/http";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";
-import { TREE_API_BASE_PATH } from "@/app/tree/_lib/api/tree-api";
-import { TREE_API_BASE_URL } from "@/test-utils/msw-mocks";
 import { it } from "@/test-utils/msw-test";
 import {
   renderTreePageContextHooks,
   type TreePageContextHooks,
   waitForTreePageContextToLoad,
 } from "@/test-utils/test-hooks";
+import { ApiPaths } from "./api/schema";
 import type { ErrorData } from "./BackendApiContext";
 
 describe("BackendApiContext", () => {
@@ -25,7 +24,7 @@ describe("BackendApiContext", () => {
   describe("Axios interceptor", () => {
     it("should show error on missing backend connection", async ({ server }) => {
       server.use(
-        http.post(`${TREE_API_BASE_URL}/move`, () => {
+        http.post(`${process.env["API_BASE_URL"]!}${ApiPaths.moveNode}`, () => {
           return HttpResponse.error();
         }),
       );
@@ -47,13 +46,13 @@ describe("BackendApiContext", () => {
 
     it("should show error with trace ID on bad response", async ({ server }) => {
       server.use(
-        http.post(`${TREE_API_BASE_URL}/move`, () => {
+        http.post(`${process.env["API_BASE_URL"]!}${ApiPaths.moveNode}`, () => {
           return HttpResponse.json(
             {
               status: 400,
               error: "Content tree service error",
               message: "Node cannot be moved into a descendant",
-              path: `${TREE_API_BASE_PATH}/move`,
+              path: ApiPaths.moveNode,
               traceId: "0123456789abcdef0123456789abcdef",
               trace: "Dummy stacktrace (dev mode only)",
               timestamp: "2026-01-01T11:12:13.001234567Z",
@@ -87,7 +86,7 @@ describe("BackendApiContext", () => {
       let resolveRequest!: () => void;
       server.use(
         http.get(
-          `${TREE_API_BASE_URL}/content/:id`,
+          `${process.env["API_BASE_URL"]!}${ApiPaths.getContent.replace("{id}", ":id")}`,
           () =>
             new Promise((resolve) => {
               resolveRequest = () => {

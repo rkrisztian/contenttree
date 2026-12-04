@@ -1,16 +1,14 @@
 import { APIRequestContext } from '@playwright/test';
-import { CreateTreeNodeReqDTO, TreeNodeRespDTO } from '../../api/schema';
+import { ApiPaths, CreateTreeNodeReqDTO, TreeNodeRespDTO } from '../../api/schema';
 
 type Headers = { [key: string]: string };
-
-const apiUrl = '/api/tree';
 
 export const createNode = async (
   request: APIRequestContext,
   headers: Headers,
   node: CreateTreeNodeReqDTO,
 ) => {
-  const createResponse = await request.put(apiUrl, { headers, data: node });
+  const createResponse = await request.put(ApiPaths.createNode, { headers, data: node });
 
   if (!createResponse.ok()) {
     throw new Error(`Failed to create node: ${await createResponse.text()}`);
@@ -18,7 +16,7 @@ export const createNode = async (
 };
 
 export const listNodes = async (request: APIRequestContext, headers: Headers) => {
-  const listResponse = await request.get<TreeNodeRespDTO[]>(apiUrl, { headers });
+  const listResponse = await request.get<TreeNodeRespDTO[]>(ApiPaths.listTree, { headers });
 
   if (!listResponse.ok()) {
     throw new Error(`Failed to list nodes: ${await listResponse.text()}`);
@@ -28,7 +26,9 @@ export const listNodes = async (request: APIRequestContext, headers: Headers) =>
 };
 
 export const deleteNode = async (request: APIRequestContext, headers: Headers, nodeId: number) => {
-  const deleteResponse = await request.delete(`${apiUrl}/${nodeId}`, { headers });
+  const deleteResponse = await request.delete(ApiPaths.deleteNode.replace('{id}', String(nodeId)), {
+    headers,
+  });
 
   if (!deleteResponse.ok()) {
     throw new Error(`Failed to delete root node: ${await deleteResponse.text()}`);

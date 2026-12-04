@@ -1,5 +1,6 @@
-import { TREE_API_BASE_PATH, TreeApiService } from '@/app/api/tree-api.service';
-import { TREE_API_BASE_URL } from '@/test-utils/msw-mocks';
+import { ApiPaths } from '@/app/api/schema';
+import { TreeApiService } from '@/app/api/tree-api.service';
+import { environment } from '@/environments/environment.development';
 import { it } from '@/test-utils/msw-test';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -32,7 +33,7 @@ describe('errorInterceptor', () => {
 
   it('should show error on missing backend connection', async ({ server }) => {
     server.use(
-      http.post(`${TREE_API_BASE_URL}/move`, () => {
+      http.post(`${environment.apiBaseUrl}${ApiPaths.moveNode}`, () => {
         return HttpResponse.error();
       }),
     );
@@ -48,13 +49,13 @@ describe('errorInterceptor', () => {
 
   it('should show error with trace ID on bad response', async ({ server }) => {
     server.use(
-      http.post(`${TREE_API_BASE_URL}/move`, () => {
+      http.post(`${environment.apiBaseUrl}${ApiPaths.moveNode}`, () => {
         return HttpResponse.json(
           {
             status: 400,
             error: 'Content tree service error',
             message: 'Node cannot be moved into a descendant',
-            path: `${TREE_API_BASE_PATH}/move`,
+            path: ApiPaths.moveNode,
             traceId: '0123456789abcdef0123456789abcdef',
             trace: 'Dummy stacktrace (dev mode only)',
             timestamp: '2026-01-01T11:12:13.001234567Z',

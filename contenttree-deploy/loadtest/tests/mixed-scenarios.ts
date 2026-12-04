@@ -1,5 +1,5 @@
 import { test } from 'k6/execution';
-import { LoginRespDto } from '../../api/schema';
+import { LoginRespDto } from '../../api/schema.ts';
 import { cleanUpDb } from '../lib/actions/clean-up-db.ts';
 import { logIn } from '../lib/actions/log-in.ts';
 import { setUpDb } from '../lib/actions/set-up-db.ts';

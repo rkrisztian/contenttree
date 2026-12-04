@@ -1,5 +1,5 @@
 import { sleep } from 'k6';
-import { TreeNodeRespDTO } from '../../../api/schema';
+import { TreeNodeRespDTO } from '../../../api/schema.ts';
 import { createNode } from '../actions/create-node.ts';
 import { loadTree } from '../actions/load-tree.ts';
 import { TreeApi } from '../api/tree-api.ts';

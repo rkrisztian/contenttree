@@ -1,6 +1,7 @@
+import { ApiPaths } from '@/app/api/schema';
 import { TreeApiService } from '@/app/api/tree-api.service';
 import { loadingInterceptor } from '@/app/core/loading-indicator/loading-interceptor';
-import { TREE_API_BASE_URL } from '@/test-utils/msw-mocks';
+import { environment } from '@/environments/environment.development';
 import { it } from '@/test-utils/msw-test';
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { ApplicationRef } from '@angular/core';
@@ -28,7 +29,7 @@ describe('loadingInterceptor', () => {
 
   it('should set loading state on network connection', async ({ server }) => {
     server.use(
-      http.post(`${TREE_API_BASE_URL}/move`, () => {
+      http.post(`${environment.apiBaseUrl}${ApiPaths.moveNode}`, () => {
         return HttpResponse.json({});
       }),
     );

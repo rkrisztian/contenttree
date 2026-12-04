@@ -1,9 +1,8 @@
-import type { ContentRespDto } from '@/app/api/schema';
-import { TREE_API_BASE_PATH } from '@/app/api/tree-api.service';
+import { ApiPaths, type ContentRespDto } from '@/app/api/schema';
 import { ErrorService } from '@/app/core/error-handler/error.service';
 import { TreePageService } from '@/app/tree-page/tree-page.service';
 import { TreeScrollService } from '@/app/tree-page/tree/tree-scroll.service';
-import { TREE_API_BASE_URL } from '@/test-utils/msw-mocks';
+import { environment } from '@/environments/environment.development';
 import { it } from '@/test-utils/msw-test';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -29,11 +28,16 @@ describe('TreePageService', () => {
       };
 
       server.use(
-        http.get(TREE_API_BASE_URL, () => HttpResponse.json([{ id: 1, name: 'dummy name' }])),
-        http.get(`${TREE_API_BASE_URL}/content/:id`, ({ params }) => {
-          expect(params['id']).toEqual('1');
-          return HttpResponse.json(testContent);
-        }),
+        http.get(`${environment.apiBaseUrl}${ApiPaths.listTree}`, () =>
+          HttpResponse.json([{ id: 1, name: 'dummy name' }]),
+        ),
+        http.get(
+          `${environment.apiBaseUrl}${ApiPaths.getContent.replace('{id}', ':id')}`,
+          ({ params }) => {
+            expect(params['id']).toEqual('1');
+            return HttpResponse.json(testContent);
+          },
+        ),
       );
 
       await TestBed.inject(ApplicationRef).whenStable();
@@ -44,8 +48,8 @@ describe('TreePageService', () => {
 
     it('should return null if there are no elements', ({ server }) => {
       server.use(
-        http.get(TREE_API_BASE_PATH, () => HttpResponse.json([])),
-        http.get(`${TREE_API_BASE_PATH}/content/:id`, () => {
+        http.get(`${environment.apiBaseUrl}${ApiPaths.listTree}`, () => HttpResponse.json([])),
+        http.get(`${environment.apiBaseUrl}${ApiPaths.getContent.replace('{id}', ':id')}`, () => {
           throw new Error('Not expected to be called');
         }),
       );

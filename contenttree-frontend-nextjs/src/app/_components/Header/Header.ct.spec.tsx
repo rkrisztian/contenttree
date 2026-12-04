@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { describe, expect, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render, renderHook } from "vitest-browser-react/pure";
+import { ApiPaths } from "@/app/_lib/api/schema";
 import { useBackendApi } from "@/app/_lib/BackendApiContext";
 import appMessages from "@/i18n/messages/en/app.json";
 import { it } from "@/test-utils/msw-ct";
-import { TREE_API_BASE_URL } from "@/test-utils/msw-mocks";
 import { TEST_REMOTE_CONFIG } from "@/test-utils/test-data";
 import { t, WithTestI18nProvider } from "@/test-utils/test-i18n";
 import { WithTreePageContextProvider } from "@/test-utils/test-providers";
@@ -32,7 +32,7 @@ describe("Header", () => {
 
       worker.use(
         http.get(
-          `${TREE_API_BASE_URL}`,
+          `${process.env["API_BASE_URL"]!}${ApiPaths.listTree}`,
           () =>
             new Promise((resolve) => {
               resolveRequest = () => {

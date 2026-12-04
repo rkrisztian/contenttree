@@ -1,8 +1,9 @@
+import { ApiPaths } from '@/app/api/schema';
 import { TreeApiService } from '@/app/api/tree-api.service';
 import { REMOTE_CONFIG_PATH } from '@/app/app-config.service';
 import { authInterceptor } from '@/app/core/auth/auth-interceptor';
 import { AuthService, LOGIN_DATA_KEY } from '@/app/core/auth/auth.service';
-import { TREE_API_BASE_URL } from '@/test-utils/msw-mocks';
+import { environment } from '@/environments/environment.development';
 import { it } from '@/test-utils/msw-test';
 import { LOGIN_DATA } from '@/test-utils/test-data';
 import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
@@ -29,7 +30,7 @@ describe('authInterceptor', () => {
   it('should add Authorization header for tree API when token exists', async ({ server }) => {
     let authorizationHeader: string | null = null;
     server.use(
-      http.get(TREE_API_BASE_URL, ({ request }) => {
+      http.get(`${environment.apiBaseUrl}${ApiPaths.listTree}`, ({ request }) => {
         authorizationHeader = request.headers.get('Authorization');
         return HttpResponse.json([{ id: 1, name: 'Root node' }]);
       }),
@@ -64,7 +65,7 @@ describe('authInterceptor', () => {
 
   it('should auto-logout when login is expired', async ({ server }) => {
     server.use(
-      http.get(TREE_API_BASE_URL, () => {
+      http.get(`${environment.apiBaseUrl}${ApiPaths.listTree}`, () => {
         return new HttpResponse(null, { status: 401 });
       }),
     );
@@ -73,7 +74,9 @@ describe('authInterceptor', () => {
     const authService = TestBed.inject(AuthService);
     const httpClient = TestBed.inject(HttpClient);
 
-    await expect(lastValueFrom(httpClient.get(TREE_API_BASE_URL))).rejects.toThrow();
+    await expect(
+      lastValueFrom(httpClient.get(`${environment.apiBaseUrl}${ApiPaths.listTree}`)),
+    ).rejects.toThrow();
     await TestBed.inject(ApplicationRef).whenStable();
 
     expect.soft(authService.isAuthenticated()).toBeFalsy();
