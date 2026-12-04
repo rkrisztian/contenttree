@@ -1,4 +1,4 @@
-import { TREE_API_BASE_PATH } from '@/app/api/tree-api.service';
+import { ApiPaths } from '@/app/api/schema';
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { tap } from 'rxjs';
@@ -32,5 +32,5 @@ const isProtectedPath = (req: HttpRequest<unknown>) => {
       ? new URL(req.url).pathname
       : req.url;
 
-  return pathname.startsWith(TREE_API_BASE_PATH);
+  return pathname.startsWith(ApiPaths.listTree);
 };

@@ -1,8 +1,7 @@
 import { act } from "@testing-library/react";
 import { HttpResponse, http } from "msw/http";
 import { describe, expect, vi } from "vitest";
-import type { ContentRespDto } from "@/app/_lib/api/schema";
-import { TREE_API_BASE_URL } from "@/test-utils/msw-mocks";
+import { ApiPaths, type ContentRespDto } from "@/app/_lib/api/schema";
 import { it } from "@/test-utils/msw-test";
 import { renderTreePageContextHooks, waitForTreePageContextToLoad } from "@/test-utils/test-hooks";
 
@@ -13,29 +12,35 @@ describe("AbortContext", () => {
       await waitForTreePageContextToLoad(hooks);
       let resolveRequest!: () => void;
       server.use(
-        http.get(`${TREE_API_BASE_URL}/content/:id`, async ({ params }) => {
-          expect(params["id"]).toEqual("2");
-          return new Promise((resolve) => {
-            resolveRequest = () => {
-              resolve(
-                HttpResponse.json({
-                  data: "dummy content",
-                } as ContentRespDto),
-              );
-            };
-          });
-        }),
+        http.get(
+          `${process.env["API_BASE_URL"]!}${ApiPaths.getContent.replace("{id}", ":id")}`,
+          async ({ params }) => {
+            expect(params["id"]).toEqual("2");
+            return new Promise((resolve) => {
+              resolveRequest = () => {
+                resolve(
+                  HttpResponse.json({
+                    data: "dummy content",
+                  } as ContentRespDto),
+                );
+              };
+            });
+          },
+        ),
       );
       act(() => hooks.current.treePageContext.toggleSelect(2));
       await act(() => vi.waitUntil(() => !!resolveRequest));
 
       server.use(
-        http.get(`${TREE_API_BASE_URL}/content/:id`, ({ params }) => {
-          expect(params["id"]).toEqual("3");
-          return HttpResponse.json({
-            data: "test content 3",
-          } as ContentRespDto);
-        }),
+        http.get(
+          `${process.env["API_BASE_URL"]!}${ApiPaths.getContent.replace("{id}", ":id")}`,
+          ({ params }) => {
+            expect(params["id"]).toEqual("3");
+            return HttpResponse.json({
+              data: "test content 3",
+            } as ContentRespDto);
+          },
+        ),
       );
       act(() => hooks.current.treePageContext.toggleSelect(3));
       await act(() =>

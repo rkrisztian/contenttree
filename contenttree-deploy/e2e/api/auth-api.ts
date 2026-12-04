@@ -1,8 +1,8 @@
 import { APIRequestContext } from '@playwright/test';
-import { LoginReqDto, LoginRespDto } from '../../api/schema';
+import { ApiPaths, LoginReqDto, LoginRespDto } from '../../api/schema';
 
 export const login = async (request: APIRequestContext, username: string, password: string) => {
-  const loginResponse = await request.post<LoginRespDto>('/api/auth/login', {
+  const loginResponse = await request.post<LoginRespDto>(ApiPaths.login, {
     data: { username, password } as LoginReqDto,
   });
 

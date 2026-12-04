@@ -1,8 +1,7 @@
 import { act } from "@testing-library/react";
 import { HttpResponse, http } from "msw/http";
 import { describe, expect } from "vitest";
-import type { ContentRespDto } from "@/app/_lib/api/schema";
-import { TREE_API_BASE_URL } from "@/test-utils/msw-mocks";
+import { ApiPaths, type ContentRespDto } from "@/app/_lib/api/schema";
 import { it } from "@/test-utils/msw-test";
 import { renderTreePageContextHooks, waitForTreePageContextToLoad } from "@/test-utils/test-hooks";
 
@@ -14,11 +13,16 @@ describe("TreePageContext", () => {
       };
 
       server.use(
-        http.get(TREE_API_BASE_URL, () => HttpResponse.json([{ id: 1, name: "dummy name" }])),
-        http.get(`${TREE_API_BASE_URL}/content/:id`, ({ params }) => {
-          expect(params["id"]).toEqual("1");
-          return HttpResponse.json(testContent);
-        }),
+        http.get(`${process.env["API_BASE_URL"]!}${ApiPaths.listTree}`, () =>
+          HttpResponse.json([{ id: 1, name: "dummy name" }]),
+        ),
+        http.get(
+          `${process.env["API_BASE_URL"]!}${ApiPaths.getContent.replace("{id}", ":id")}`,
+          ({ params }) => {
+            expect(params["id"]).toEqual("1");
+            return HttpResponse.json(testContent);
+          },
+        ),
       );
 
       const hooks = await renderTreePageContextHooks();
@@ -30,10 +34,15 @@ describe("TreePageContext", () => {
 
     it("should return null if there are no elements", async ({ server }) => {
       server.use(
-        http.get(TREE_API_BASE_URL, () => HttpResponse.json([])),
-        http.get(`${TREE_API_BASE_URL}/content/:id`, () => {
-          throw new Error("Not expected to be called");
-        }),
+        http.get(`${process.env["API_BASE_URL"]!}${ApiPaths.listTree}`, () =>
+          HttpResponse.json([]),
+        ),
+        http.get(
+          `${process.env["API_BASE_URL"]!}${ApiPaths.getContent.replace("{id}", ":id")}`,
+          () => {
+            throw new Error("Not expected to be called");
+          },
+        ),
       );
 
       const hooks = await renderTreePageContextHooks();

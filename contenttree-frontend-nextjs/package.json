@@ -11,7 +11,7 @@
     "build:docker": "docker build --tag contenttree-frontend-nextjs:latest .",
     "prebuild:docker": "npm run build",
     "prebuild": "license-report --only=prod --output=html > public/third-party-licenses.html",
-    "generate:openapi": "openapi-typesafe ../contenttree-backend-nestjs/build/openapi.json --output src/app/_lib/api/schema.d.ts --root-types --root-types-no-schema-prefix --root-types-keep-casing",
+    "generate:openapi": "openapi-typesafe ../contenttree-backend-springboot/build/openapi.json --output src/app/_lib/api/schema.ts --root-types --root-types-no-schema-prefix --root-types-keep-casing --make-paths-enum",
     "test": "vitest",
     "test:ct": "npm run test -- --config vitest.ct.config.ts",
     "test:ct:headless": "npm run test:ct -- --browser.headless",

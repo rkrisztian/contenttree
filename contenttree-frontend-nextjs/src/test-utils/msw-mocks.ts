@@ -1,17 +1,13 @@
 import { type HttpHandler, HttpResponse, http } from "msw/http";
-import { AUTH_API_BASE_PATH } from "@/app/_lib/api/auth-api";
-import type {
-  ContentRespDto,
-  CreateTreeNodeReqDTO,
-  LoginReqDto,
-  LoginRespDto,
-  TreeNodeRespDTO,
-  UpdateTreeNodeReqDTO,
+import {
+  ApiPaths,
+  type ContentRespDto,
+  type CreateTreeNodeReqDTO,
+  type LoginReqDto,
+  type LoginRespDto,
+  type TreeNodeRespDTO,
+  type UpdateTreeNodeReqDTO,
 } from "@/app/_lib/api/schema";
-import { TREE_API_BASE_PATH } from "@/app/tree/_lib/api/tree-api";
-
-export const TREE_API_BASE_URL = `${process.env["API_BASE_URL"]!}${TREE_API_BASE_PATH}`;
-export const AUTH_API_BASE_URL = `${process.env["API_BASE_URL"]!}${AUTH_API_BASE_PATH}`;
 
 const INITIAL_RAW_NODES: TreeNodeRespDTO[] = [
   { id: 1, name: "Root node" },
@@ -38,19 +34,24 @@ export const LOGIN_RESP: Readonly<LoginRespDto> = {
 };
 
 export const handlers: HttpHandler[] = [
-  http.get(TREE_API_BASE_URL, () => HttpResponse.json(rawNodes)),
+  http.get(`${process.env["API_BASE_URL"]!}${ApiPaths.listTree}`, () =>
+    HttpResponse.json(rawNodes),
+  ),
 
-  http.get(`${TREE_API_BASE_URL}/content/:id`, ({ params }) => {
-    const { id } = params as { id: string };
+  http.get(
+    `${process.env["API_BASE_URL"]!}${ApiPaths.getContent.replace("{id}", ":id")}`,
+    ({ params }) => {
+      const { id } = params as { id: string };
 
-    if (id in contents) {
-      return HttpResponse.json(contents[id]);
-    }
+      if (id in contents) {
+        return HttpResponse.json(contents[id]);
+      }
 
-    throw new Error(`Unexpected ID: ${id}`);
-  }),
+      throw new Error(`Unexpected ID: ${id}`);
+    },
+  ),
 
-  http.get(`${TREE_API_BASE_URL}/search`, ({ request }) => {
+  http.get(`${process.env["API_BASE_URL"]!}${ApiPaths.findNode}`, ({ request }) => {
     const queryParams = new URL(request.url).searchParams;
 
     switch (queryParams.get("text")) {
@@ -63,7 +64,7 @@ export const handlers: HttpHandler[] = [
     }
   }),
 
-  http.put(TREE_API_BASE_URL, async ({ request }) => {
+  http.put(`${process.env["API_BASE_URL"]!}${ApiPaths.createNode}`, async ({ request }) => {
     const node = (await request.json()) as CreateTreeNodeReqDTO;
 
     if (node.name === "test node") {
@@ -87,7 +88,7 @@ export const handlers: HttpHandler[] = [
     throw new Error(`Unexpected node: ${node.name}`);
   }),
 
-  http.post(TREE_API_BASE_URL, async ({ request }) => {
+  http.post(`${process.env["API_BASE_URL"]!}${ApiPaths.updateNode}`, async ({ request }) => {
     const node = (await request.json()) as UpdateTreeNodeReqDTO;
 
     if (node.name === "changed node") {
@@ -109,25 +110,28 @@ export const handlers: HttpHandler[] = [
     throw new Error(`Unexpected node: ${node.name}`);
   }),
 
-  http.delete(`${TREE_API_BASE_URL}/:id`, ({ params }) => {
-    const { id } = params as { id: string };
+  http.delete(
+    `${process.env["API_BASE_URL"]!}${ApiPaths.deleteNode.replace("{id}", ":id")}`,
+    ({ params }) => {
+      const { id } = params as { id: string };
 
-    if (id === "2") {
-      rawNodes = [
-        { id: 1, name: "Root node" },
-        { id: 3, name: "Child node 2", parentId: 1 },
-      ];
-      contents = {
-        1: { data: "Content for root node" },
-        3: { data: "Content for child node 2" },
-      };
-      return HttpResponse.json({});
-    }
+      if (id === "2") {
+        rawNodes = [
+          { id: 1, name: "Root node" },
+          { id: 3, name: "Child node 2", parentId: 1 },
+        ];
+        contents = {
+          1: { data: "Content for root node" },
+          3: { data: "Content for child node 2" },
+        };
+        return HttpResponse.json({});
+      }
 
-    throw new Error(`Unexpected ID: ${id}`);
-  }),
+      throw new Error(`Unexpected ID: ${id}`);
+    },
+  ),
 
-  http.post(`${TREE_API_BASE_URL}/move`, ({ request }) => {
+  http.post(`${process.env["API_BASE_URL"]!}${ApiPaths.moveNode}`, ({ request }) => {
     const queryParams = new URL(request.url).searchParams;
 
     if (queryParams.get("nodeId") === "4" && queryParams.get("newParentId") === "1") {
@@ -145,7 +149,7 @@ export const handlers: HttpHandler[] = [
     );
   }),
 
-  http.post(`${AUTH_API_BASE_URL}/login`, async ({ request }) => {
+  http.post(`${process.env["API_BASE_URL"]!}${ApiPaths.login}`, async ({ request }) => {
     const { username, password } = (await request.json()) as LoginReqDto;
 
     if (username === "admin" && password === "secret") {
@@ -155,7 +159,7 @@ export const handlers: HttpHandler[] = [
     throw new Error(`Unexpected login: ${username}:${password}`);
   }),
 
-  http.options(TREE_API_BASE_URL, () => {
+  http.options(`${process.env["API_BASE_URL"]!}${ApiPaths.listTree}`, () => {
     return new Response(null, {
       status: 200,
       headers: {

@@ -1,5 +1,5 @@
 .sonarlint
-src/app/api/schema.d.ts
+src/app/api/schema.ts
 .editorconfig
 .gitignore
 .node_version

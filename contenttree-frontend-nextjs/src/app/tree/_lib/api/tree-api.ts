@@ -1,24 +1,23 @@
 import type { AxiosInstance, GenericAbortSignal } from "axios";
 import type { RefObject } from "react";
-import type {
-  ContentRespDto,
-  CreateTreeNodeReqDTO,
-  TreeNodeRespDTO,
-  UpdateTreeNodeReqDTO,
+import {
+  ApiPaths,
+  type ContentRespDto,
+  type CreateTreeNodeReqDTO,
+  type TreeNodeRespDTO,
+  type UpdateTreeNodeReqDTO,
 } from "@/app/_lib/api/schema";
-
-export const TREE_API_BASE_PATH = "/api/tree";
 
 export class TreeApi {
   constructor(private readonly backendApiRef: RefObject<AxiosInstance>) {}
 
   readonly getFlatNodes = async (signal: GenericAbortSignal) =>
-    (await this.getBackendApi().get<TreeNodeRespDTO[]>(TREE_API_BASE_PATH, { signal })).data;
+    (await this.getBackendApi().get<TreeNodeRespDTO[]>(ApiPaths.listTree, { signal })).data;
 
   readonly getContentForSelectedNode = async (selectedNodeId: number, signal: GenericAbortSignal) =>
     (
       await this.getBackendApi().get<ContentRespDto>(
-        `${TREE_API_BASE_PATH}/content/${encodeURIComponent(selectedNodeId)}`,
+        ApiPaths.getContent.replace("{id}", encodeURIComponent(selectedNodeId)),
         { signal },
       )
     ).data;
@@ -26,7 +25,7 @@ export class TreeApi {
   readonly getFoundNodes = async (searchText: string, signal: GenericAbortSignal) =>
     searchText
       ? (
-          await this.getBackendApi().get<number[]>(`${TREE_API_BASE_PATH}/search`, {
+          await this.getBackendApi().get<number[]>(ApiPaths.findNode, {
             params: { text: searchText },
             signal,
           })
@@ -34,16 +33,18 @@ export class TreeApi {
       : [];
 
   readonly createNode = async (node: CreateTreeNodeReqDTO, signal: GenericAbortSignal) =>
-    this.getBackendApi().put(TREE_API_BASE_PATH, node, { signal });
+    this.getBackendApi().put(ApiPaths.createNode, node, { signal });
 
   readonly updateNode = async (node: UpdateTreeNodeReqDTO, signal: GenericAbortSignal) =>
-    this.getBackendApi().post(TREE_API_BASE_PATH, node, { signal });
+    this.getBackendApi().post(ApiPaths.updateNode, node, { signal });
 
   readonly deleteNode = async (id: number, signal: GenericAbortSignal) =>
-    this.getBackendApi().delete(`${TREE_API_BASE_PATH}/${encodeURIComponent(id)}`, { signal });
+    this.getBackendApi().delete(ApiPaths.deleteNode.replace("{id}", encodeURIComponent(id)), {
+      signal,
+    });
 
   readonly moveNode = async (nodeId: number, newParentId: number, signal: GenericAbortSignal) =>
-    this.getBackendApi().post(`${TREE_API_BASE_PATH}/move`, null, {
+    this.getBackendApi().post(ApiPaths.moveNode, null, {
       params: { nodeId, newParentId },
       signal,
     });

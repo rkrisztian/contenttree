@@ -353,3 +353,13 @@ export interface operations {
         };
     };
 }
+export enum ApiPaths {
+    listTree = "/api/tree",
+    createNode = "/api/tree",
+    updateNode = "/api/tree",
+    moveNode = "/api/tree/move",
+    login = "/api/auth/login",
+    findNode = "/api/tree/search",
+    getContent = "/api/tree/content/{id}",
+    deleteNode = "/api/tree/{id}"
+}
