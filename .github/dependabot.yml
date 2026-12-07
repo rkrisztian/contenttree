@@ -23,7 +23,7 @@ updates:
     directories:
       - "/contenttree-frontend-angular"
       - "/contenttree-frontend-nextjs"
-      - "/contenttree-deploy/e2e"
+      - "/contenttree-deploy"
     schedule:
       interval: monthly
     groups:
