@@ -16,6 +16,7 @@
   },
   "license": "MIT",
   "devDependencies": {
+    "@prettier/plugin-yuku": "^0.0.3",
     "@types/k6": "^2.3.1",
     "openapi-typesafe": "^1.0.0-rc.14",
     "prettier": "^3.9.10",
