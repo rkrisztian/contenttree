@@ -52,6 +52,8 @@ jobs:
           java-version-file: 'contenttree-backend-springboot/.java-version'
           # For consistency with the JVM choice in the Docker build
           distribution: 'zulu'
+          # To be disabled if it gets noisy.
+          problem-matcher: true
 
       - name: (Cache .gradle)
         uses: burrunan/gradle-cache-action@404534c34a2faa40430357a3183522a845b04f3b  # v3.0.3
