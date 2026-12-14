@@ -28,7 +28,9 @@
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
     "strictStandalone": true,
-    "strictUnclaimedEventNames": true
+    "strictUnclaimedEventNames": true,
+    "strictUnknownElements": true,
+    "strictNgTemplateTypes": true
   },
   "files": [],
   "references": [

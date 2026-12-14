@@ -74,7 +74,6 @@ export class TreeToolbar {
   }
 
   protected addOrEditNode = (createMode: boolean): void => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     const dialogRef = this.dialog.open<NodeEditorFormData, NodeEditorDialogData>(NodeEditorDialog, {
       panelClass: 'content-tree-dialog',
       data: {
@@ -106,7 +105,6 @@ export class TreeToolbar {
   };
 
   protected deleteNode = (): void => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     const dialogRef = this.dialog.open<boolean, NodeDeleteDialogData>(NodeDeleteDialog, {
       panelClass: 'content-tree-dialog',
       data: {
