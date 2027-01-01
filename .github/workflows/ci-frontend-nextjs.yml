@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: (Harden Runner)
-        uses: step-security/harden-runner@v2.24.0  # Immutable
+        uses: step-security/harden-runner@v2.24.1  # Immutable
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -89,7 +89,7 @@ jobs:
 
       - name: SonarQube Scan
         if: ${{ ((github.event_name != 'pull_request') || (github.event.pull_request.user.login != 'dependabot[bot]')) && !cancelled() }}
-        uses: SonarSource/sonarqube-scan-action@v8.5.1  # Immutable
+        uses: SonarSource/sonarqube-scan-action@v9.0.0  # Immutable
         with:
           projectBaseDir: contenttree-frontend-nextjs
           args: >
